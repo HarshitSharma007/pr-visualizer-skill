@@ -1,0 +1,22 @@
+{
+ "pr": {
+  "owner": "pallets",
+  "repo": "flask",
+  "number": 6133,
+  "url": "https://github.com/pallets/flask/pull/6133",
+  "title": "add `app.query` route decorator",
+  "body": "[RFC 10008](https://datatracker.ietf.org/doc/html/rfc10008) isn't accepted yet, but it's been kicking around for years and looks like it will pass. I'm adding it now so I don't have to watch it anymore.\r\n\r\nAdded `client.query` method in https://github.com/pallets/werkzeug/pull/3219. Adjusted the test here to account for Werkzeug not being released yet.\r\n\r\ncloses #3193 ",
+  "author": "davidism",
+  "authorAvatar": "https://avatars.githubusercontent.com/u/1242887?v=4",
+  "state": "merged",
+  "baseRef": "main",
+  "headRef": "query-decorator",
+  "headRepo": "pallets/flask",
+  "createdAt": "2026-08-11T20:17:29Z",
+  "mergedAt": "2026-08-11T20:19:14Z",
+  "commits": 1
+ },
+ "notes": [
+  "Offline example built from the PR's git commits; CI status was not fetched for this example."
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "pr": {
+  "owner": "pallets",
+  "repo": "flask",
+  "number": 5812,
+  "url": "https://github.com/pallets/flask/pull/5812",
+  "title": "merge app and request context",
+  "body": "Merges the `RequestContext` class into the `AppContext` class. closes #5639\r\n\r\nA lot of the size of this PR is rewriting or cleaning up docs related to the contexts. See `ctx.py` for the bulk of the work, and even there it's pretty much no new code, mostly deduplication. The \"request context\" still exists, but what data is available on the context object is what distinguishes it from an \"app context\" now.\r\n\r\nHow the user works with the context is pretty much unchanged. For example, `teardown_request` and `teardown_appcontext` still both exist, `app.app_context` and `app.test_request_context`, etc. All the same global proxies, `current_app`, `g`, `request`, and `session` still exist and are still available. in the same situations they were before.\r\n\r\nThe difference is that we no longer have to track whether an app context is already pushed when pushing a request context. This was already sort of an artificial behavior, it was not something that would ever happen under intended/documented request or testing scenarios. Now, every request always sets the app, and the request if request data is given. This greatly simplifies the internal data, as we simply need to record the previous value of the context var to restore on pop.\r\n\r\nSome code in app internals was changed to use the contextvar directly, which code was already doing. This probably gains some tiny bit of performance rather than going through the proxies. When we go ahead with #5229 and beyond, we'll be passing around the context objects directly and won't even need to use the contextvar.\r\n\r\n---\r\n\r\nThere are a few implications for testing that may have used `with app.app_context()` around a test client request. I've already highly discouraged this practice in issues over the years because it was already causing other issues. None of these patterns were in our docs.\r\n\r\nWith the old behavior, an app context was not pushed if one was already pushed when pushing a request context. Therefore,  `teardown_app` functions would only run once the `with` block exited rather than when the request exited. Along with using `with client` around everything, this was already the source of occasional bug reports and questions. The docs also say that no assumptions should be made about how many times a teardown function will be called or what data will be set for them.\r\n\r\nAlso, `g` was part of the app context, not the request context. Data could be set on `g` ahead of the request, because a new app context wouldn't be pushed. This was never documented, I don't know where I saw it.\r\n\r\n```python\r\n# do not do this, for example only\r\nwith app.app_context():\r\n    g.user = test_user\r\n    r = client.get(\"/secret\")\r\n```\r\n\r\nIt's not in Flask's docs or tests. The docs show making a request to login before making the request being tested, relying on the session to persist across requests. If you _really_ wanted to set up `g` beforehand, the signal docs show using the `appcontext_pushed` signal to modify the current context's `g` once it's created.\r\n\r\nA project may run into some failed tests when upgrading, if they were relying on this. However, the failure would indicate patterns that were already unsound and should be fixed, so I don't see this as a blocker.\r\n\r\nInterestingly, `copy_current_request_context` was already not copying `g`. I thought about changing this, but concluded that it was a good thing, because `g` is often used to store connections/caches that are not concurrent safe, such as Flask-SQLAlchemy's `db.session`.",
+  "author": "davidism",
+  "authorAvatar": "https://avatars.githubusercontent.com/u/1242887?v=4",
+  "state": "merged",
+  "baseRef": "main",
+  "headRef": "merge-ctx",
+  "headRepo": "pallets/flask",
+  "createdAt": "2025-09-12T22:45:00Z",
+  "mergedAt": "2025-09-19T23:45:27Z",
+  "commits": 1
+ },
+ "notes": [
+  "Offline example built from the PR's git commits; CI status was not fetched for this example."
+ ]
+}

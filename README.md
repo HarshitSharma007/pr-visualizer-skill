@@ -6,6 +6,37 @@ An agent skill that turns a GitHub PR link into a plain-language, learning-focus
 
 ![PR Visualizer — Turn any PR into a deck anyone can review](assets/pr-visualizer-ad.png)
 
+## Two ways to use it
+
+| | **PR Visualizer Skill** (this repo's `SKILL.md`) | **PR Visualizer Web** ([`web/`](web/)) |
+|---|---|---|
+| Where | Inside a coding agent (Claude Code, Cursor, …) | In any browser; static site, no backend |
+| Output | PowerPoint + HTML deck, `handoff.json` | Interactive walkthrough with shareable links |
+| Depth | AST call graphs, Semgrep, gitleaks, app screenshots | Diff, triage, import map, pattern gates, test matching |
+| Explanations | The agent writes them | Optional, with your own Anthropic key, or imported from the skill |
+
+Both follow the same rules and share one data contract ([`schema/walkthrough.md`](schema/walkthrough.md)). The skill hands off to the web app: drop its `handoff.json` on the home page and see the deep analysis visually.
+
+## PR Visualizer Web
+
+![Story view with PR Replay](assets/web-story.png)
+
+Paste a PR link and get five views:
+
+- **Story & Replay**: the PR as chapters (problem → core change → supporting → tests → result) that you can play like a story. It works without AI: the chapters are built from the author's own words and the computed facts.
+- **Story Map**: changed files laid out from UI to data, or by package folder when one layer dominates, connected by import statements the engine actually parsed. Hover to trace a file and click to open it.
+- **Files**: the skill's per-file card (WHY → INPUT → THIS FILE → RESULT → KEEP THIS DISTINCTION) above the real diff. Every `file:line` is clickable.
+- **Before / After**: the author's screenshots from the PR description, labelled mocks, and base vs head code side by side.
+- **Evidence**: safety gates on added lines, tests and CI, and an explicit list of what couldn't be checked.
+
+![Story map of a 36-file Flask refactor](assets/web-map.png)
+
+Every sentence carries a badge: **✓ Verified**, **✎ Author's claim**, **≈ Heuristic**, **✦ AI** or **○ Not run**.
+
+```sh
+cd web && npm install && npm run dev
+```
+
 ## What a deck looks like
 
 - **Cover** — the PR in one line, with the real numbers (files, +/−, triage counts)
@@ -63,6 +94,10 @@ View the full sample deck: [`examples/gitdiagram-pr-205/index.html`](examples/gi
 - **Parsed edges are facts; guessed edges are suggestions.** Unresolvable calls go in a "Could not trace (dynamic)" bucket, never silently dropped.
 - **Test presence is never presented as coverage %.**
 - **The deck explains; it does not approve or block.**
+
+## Contributing
+
+The web engine (`web/src/core`) has tests that run against real PRs (`npm test`). Good first contributions: more languages in `imports.ts`, more gate patterns, and new examples in `web/src/examples`.
 
 ## Companion project
 

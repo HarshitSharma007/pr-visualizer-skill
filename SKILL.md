@@ -1,6 +1,6 @@
 ---
 name: pr-visualizer
-description: Turn a GitHub PR link into a plain-language slide deck — one slide per file change plus an app-level feature slide with an app demo. Use when someone shares a PR URL and asks what it changes, wants it explained file by file, or wants a shareable PowerPoint or HTML explainer.
+description: Turn a GitHub PR link into a plain-language slide deck — one slide per file change plus an app-level feature slide with an app demo — and a handoff.json for the PR Visualizer web app. Use when someone shares a PR URL and asks what it changes, wants it explained file by file, or wants a shareable PowerPoint or HTML explainer.
 ---
 
 # PR Visualizer
@@ -123,6 +123,23 @@ Report, in this order:
 3. Changed functions with **no** covering test — the test-gap finding.
 4. CI status (tests green/red on head).
 5. Patch coverage % **only if a coverage report exists** (Codecov `codecov/patch` = only the lines the PR changed). Without a coverage report, label it honestly: *"No coverage report found in CI — showing test presence, not coverage."* Never present test presence as a coverage %. Coverage shows which lines ran, not whether the tests check anything.
+
+### Step 8 — Hand off to PR Visualizer Web
+
+Write `handoff.json` next to the deck so the run can also be explored in the browser (paste-free: the user drops the file on the web app's home page, or puts it in a public gist and shares `#/gist/<id>`). The full format is in [`schema/walkthrough.md`](schema/walkthrough.md). In short:
+
+```json
+{ "kind": "pr-visualizer/handoff", "schemaVersion": 1,
+  "pr": { "url": "<PR url>", "headSha": "<full head sha>" },
+  "narrative": { "generator": "PR Visualizer skill (<model> in <agent>)",
+                 "intent": Claim, "story": [StoryStep], "files": { "<path>": FileCard }, "facts": [Claim] },
+  "gates": [Gate], "notes": ["…"] }
+```
+
+- **Explanations only — no facts about the diff.** The web app re-fetches the PR and recomputes files, counts, triage, imports and tests itself. Put your file cards (WHY / INPUT / THIS FILE / RESULT / KEEP THIS DISTINCTION) under `narrative.files`, keyed by exact path, and the deck's chapters under `narrative.story` (problem → core change(s) → supporting → tests & evidence → result).
+- **Every claim carries a `source`:** `verified` (read off the diff, API or parsed AST), `author` (from the PR body or commits), `heuristic`, `ai` (your explanation), or `not-run`. Pin `file:line` refs in `evidence`; the web app makes them clickable.
+- **Gates are real scanner output only.** Use the gate ids `secrets`, `auth`, `injection`, `errors`, `migrations`, `breaking`, `deps`. A gate you ran replaces the browser's pattern scan; a gate you didn't run is `"status": "not-run"` with `"tool": "<tool> missing"` — never `"clear"`.
+- Put AST notes, untraceable (dynamic) calls and anything you skipped in `notes`.
 
 ## Large PRs (100+ files) — mode switch
 
@@ -272,7 +289,7 @@ The locked theme, updated 2026-11-27 from the sample deck the user tried and app
 
 - **Primary: PowerPoint deck.** This is the deliverable reviewers receive, forward, and present. Build it natively from the same structured data with PptxGenJS — one slide per deck section, diagrams as full-slide PNGs. PptxGenJS is a drawing API, not an HTML converter: it places every shape in inches, with no HTML/CSS layout and no auto-reflow. Accept that it looks plainer than the HTML twin; do not promise HTML fidelity in PPTX. Marp/Slidev `--pptx` exports slides as flat images (not editable text) — label which kind of PPTX it is.
 - **HTML twin: single-file HTML deck.** The same slides with the interactivity PowerPoint cannot keep (Before/After toggle, click a node → the real diff hunk, search, keyboard nav), working offline with fonts fallen back, version-controlled as text. Inline CSS/JS, embedded SVG diagrams, Google-Fonts link with a system-font fallback.
-- **Also emit:** the `.excalidraw` JSON, diagrams as standalone SVG/PNG, and a `summary.md` (the PR-comment text).
+- **Also emit:** the `.excalidraw` JSON, diagrams as standalone SVG/PNG, a `summary.md` (the PR-comment text), and `handoff.json` for PR Visualizer Web (Step 8).
 - **PDF:** free via the browser's print-to-PDF with a print stylesheet; do not build a separate PDF pipeline.
 
 ## Verification checklist (run before calling a deck done)

@@ -1,0 +1,21 @@
+{
+  "pr": {
+    "owner": "ahmedkhaleel2004",
+    "repo": "gitdiagram",
+    "number": 205,
+    "url": "https://github.com/ahmedkhaleel2004/gitdiagram/pull/205",
+    "title": "Tighten the mobile repo card layout",
+    "body": "Offline example — the author's description is summarised here; open the PR for the original.\n\n**Changes.** On mobile, Regenerate and Export sit in an equal two-column row, and the zoom label and its switch share one aligned row. Export tools stay full width with 44px touch targets and tighter metadata spacing. Desktop actions and labels are unchanged.\n\n**Why.** The card stacked secondary actions at different widths and split the zoom label and switch across rows, so it was tall, uneven and hard to scan.\n\n**Impact.** At 390px the closed card goes from 376px to 278px tall, and the expanded export card from 516px to 416px. Controls fit at 320px without overflow.\n\n**Validation.** Type checks, 282 passing tests, format and build checks, plus browser checks at several widths in light and dark mode.",
+    "author": "ahmedkhaleel2004",
+    "authorAvatar": "https://github.com/ahmedkhaleel2004.png?size=80",
+    "state": "merged",
+    "baseRef": "main",
+    "headRef": "codex/fix-repo-card-mobile-layout",
+    "headRepo": "ahmedkhaleel2004/gitdiagram",
+    "createdAt": "2026-07-21T06:44:39Z",
+    "mergedAt": null,
+    "commits": 1
+  },
+  "extraContents": ["src/components/main-card.test.tsx"],
+  "notes": ["Offline example built from the PR's git commits. CI status was not fetched for this example."]
+}
